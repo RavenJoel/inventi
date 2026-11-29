@@ -1,0 +1,11 @@
+:root { --inventi: #1f4e79; --inventi-claro: #e8f0f8; }
+body { background: #f5f7fa; }
+.navbar-inventi { background: var(--inventi); }
+.panel-inventi { background: linear-gradient(135deg, #1f4e79, #2e7d4f); }
+.tarjeta-dato { border: none; border-left: 4px solid var(--inventi); }
+.tarjeta-dato .numero { font-size: 2rem; font-weight: 700; }
+.table thead th { background: var(--inventi-claro); }
+@media print {
+    .no-imprimir { display: none !important; }
+    body { background: #fff; }
+}
