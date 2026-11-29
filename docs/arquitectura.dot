@@ -1,0 +1,32 @@
+digraph A {
+  rankdir=LR; compound=true;
+  graph [fontname="DejaVu Sans", fontsize=12, nodesep=0.3, ranksep=0.55, pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=10.5, shape=box, style="rounded,filled", fillcolor="#E8F3EC", color="#2E7D4F", penwidth=1.3, margin="0.15,0.08"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#555555", arrowsize=0.7];
+
+  subgraph cluster_cliente { label="Cliente"; style="rounded,dashed"; color="#999999";
+    nav [label="Navegador web\n(Chrome, Safari, Edge)\nBootstrap 5.3 + JavaScript", fillcolor="#D6EAF8", color="#1F618D"];
+  }
+  subgraph cluster_srv { label="Servidor de aplicaciones: Eclipse GlassFish 8.0.5 (Jakarta EE 11, JDK 17+)\nservidor interno con acceso por Tailscale"; style="rounded"; color="#1f4e79";
+    vista [label="Vista\nJSP + JSTL\n(tablero, equipos, colaboradores,\nasignaciones, resguardo, reportes)"];
+    filtro [label="FiltroSesion\n(sesión y roles\nAdministrador / Consulta)", fillcolor="#FDEDEC", color="#B03A2E"];
+    ctrl [label="Controlador\nServlets\n(Login, Equipo, Colaborador,\nAsignacion, Importar, Reporte)"];
+    modelo [label="Modelo\nReglasNegocio · Validador\nImportadorCSV · SeguridadUtil (PBKDF2)"];
+    dao [label="Acceso a datos (DAO)\nJDBC · MySQL Connector/J 9.4"];
+  }
+  db [label="MySQL 8\nbase inventi\n(usuario, equipo, colaborador,\nasignacion, bitacora)", shape=cylinder, fillcolor="#FDEBD0", color="#AF601A"];
+
+  subgraph cluster_dev { label="Administración del código y del proyecto"; style="rounded,dashed"; color="#7F7F7F";
+    gh [label="GitHub\nramas master · develop · feature/*\nissues y milestones (Beta, GA)", fillcolor="#F2F2F2", color="#555555"];
+    zube [label="Zube\ntablero Kanban de los issues", fillcolor="#F2F2F2", color="#555555"];
+    travis [label="Travis CI\nmvn verify + 16 pruebas JUnit 5", fillcolor="#F2F2F2", color="#555555"];
+  }
+  monday [label="Tablero de Monday\n(exportación CSV)", fillcolor="#F2F2F2", color="#7F7F7F"];
+
+  nav -> filtro [label="HTTPS"];
+  filtro -> ctrl; ctrl -> modelo; ctrl -> dao; ctrl -> vista [label="forward"]; vista -> nav [label="HTML", style=dashed, constraint=false];
+  dao -> db [label="JDBC"];
+  monday -> ctrl [label="importación\ninicial", style=dashed, constraint=false];
+  gh -> zube [dir=both, label="issues"]; gh -> travis [label="push / PR"];
+  gh -> ctrl [label="despliegue del WAR", style=dotted, constraint=false];
+}
