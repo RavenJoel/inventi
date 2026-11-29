@@ -3,6 +3,7 @@
 Proyecto integrador del certificado **Productividad basada en herramientas tecnológicas** (Universidad Tecmilenio).
 Autor: Joel Antonio Valdez Gómez · Profesor: Jesús Cázares Martínez.
 
+[![CI](https://github.com/RavenJoel/inventi/actions/workflows/ci.yml/badge.svg)](https://github.com/RavenJoel/inventi/actions/workflows/ci.yml)
 [![Build Status](https://app.travis-ci.com/RavenJoel/inventi.svg?branch=master)](https://app.travis-ci.com/RavenJoel/inventi)
 
 ## Descripción
