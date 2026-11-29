@@ -1,0 +1,5 @@
+Name,Tipo,Marca,Modelo,Número de serie,Sistema operativo,Estado,Fecha de compra,Fin de garantía,Antivirus
+EA-LAP-010,Laptop,HP,ProBook 440 G10,HPPB440010,Windows 11,Disponible,15/03/2025,15/03/2028,Kaspersky
+EA-LAP-011,Laptop,HP,ProBook 440 G10,HPPB440011,Windows 11,Asignado,15/03/2025,15/03/2028,Kaspersky
+EA-CEL-010,Celular,Motorola,Edge 50,ZY22MEDGE10,Android,Disponible,01/07/2025,01/07/2026,
+EA-LAP-012,Laptop,Lenovo,ThinkPad T14,,Windows 11,Disponible,10/01/2026,10/01/2029,Kaspersky
