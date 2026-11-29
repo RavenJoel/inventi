@@ -1,0 +1,21 @@
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Equipo</th><th>Colaborador</th><th>Área</th><th>Entrega</th><th>Estado al entregar</th>
+                <th>Devolución</th><th>Estado al devolver</th><th></th></tr></thead>
+            <tbody>
+            <c:forEach var="h" items="${historial}">
+                <tr><td><c:out value="${h.equipoEtiqueta}"/></td>
+                    <td><a href="${pageContext.request.contextPath}/colaboradores?id=${h.idColaborador}"><c:out value="${h.colaboradorNombre}"/></a></td>
+                    <td><c:out value="${h.colaboradorArea}"/></td>
+                    <td>${h.fechaEntregaTexto}</td>
+                    <td><c:out value="${h.estadoEntrega}"/></td>
+                    <td>${h.activa ? '<span class="badge bg-primary">Activa</span>' : h.fechaDevolucionTexto}</td>
+                    <td><c:out value="${h.estadoDevolucion}"/></td>
+                    <td><a class="btn btn-sm btn-outline-secondary" title="Resguardo" target="_blank"
+                           href="${pageContext.request.contextPath}/resguardo?id=${h.idAsignacion}"><i class="bi bi-file-earmark-text"></i></a></td></tr>
+            </c:forEach>
+            </tbody>
+        </table>
+    </div>
+</div>
