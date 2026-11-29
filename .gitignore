@@ -1,0 +1,9 @@
+target/
+nbproject/private/
+nb-configuration.xml
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Datos de conexión reales: nunca se suben al repositorio
+src/main/resources/db.properties
