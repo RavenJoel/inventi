@@ -1,0 +1,5 @@
+# Copia este archivo como db.properties (en la misma carpeta) y pon la contraseña real.
+# db.properties NO se sube a GitHub (está en .gitignore).
+db.url=jdbc:mysql://localhost:3306/inventi?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Mexico_City&characterEncoding=UTF-8
+db.usuario=inventi_app
+db.contrasena=CambiaEstaContrasena#2026
