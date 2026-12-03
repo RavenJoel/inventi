@@ -1,95 +1,115 @@
 # InvenTI · Inventario de equipos de TI
 
-Proyecto integrador del certificado **Productividad basada en herramientas tecnológicas** (Universidad Tecmilenio).
-Autor: Joel Antonio Valdez Gómez · Profesor: Jesús Cázares Martínez.
-
 [![CI](https://github.com/RavenJoel/inventi/actions/workflows/ci.yml/badge.svg)](https://github.com/RavenJoel/inventi/actions/workflows/ci.yml)
 [![Build Status](https://app.travis-ci.com/RavenJoel/inventi.svg?branch=master)](https://app.travis-ci.com/RavenJoel/inventi)
+![Versión](https://img.shields.io/badge/versión-1.0.0-1f4e79)
+![Java](https://img.shields.io/badge/Java-17%2B-orange)
 
-## Descripción
+Proyecto integrador del certificado **Productividad basada en herramientas tecnológicas** (Universidad Tecmilenio).
+Autor: **Joel Antonio Valdez Gómez** · Profesor: **Jesús Cázares Martínez** · Organización: **Element Alliance** (área de TI).
 
+---
+
+## Resumen ejecutivo
+
+### Descripción
 InvenTI es una aplicación web para controlar el inventario de equipos de cómputo y dispositivos móviles del área de TI
-de Element Alliance. Sustituye al tablero de Monday que se usaba como inventario y concentra en un solo lugar:
+de Element Alliance: equipos, colaboradores, asignaciones con su historial, resguardos de entrega, garantías,
+solución de seguridad (antivirus/endpoint) de cada equipo y reportes exportables a Excel.
 
-- los equipos, su número de serie, sistema operativo, garantía y solución de seguridad (antivirus/endpoint);
-- los colaboradores y las asignaciones de equipos, con su **historial** completo;
-- el **resguardo** de cada entrega, listo para imprimir o guardar como PDF y firmar;
-- reportes por estado, sistema operativo, área y solución de seguridad, exportables a Excel;
-- la importación inicial desde el CSV exportado del tablero de Monday.
+### Problema identificado
+El área de TI tiene una sola persona de soporte técnico para alrededor de 200 equipos con Windows, macOS, iOS y Android.
+El inventario se llevaba en un tablero de Monday que, tal como estaba configurado:
 
-> Este repositorio solo contiene **datos de prueba ficticios**. No incluye datos reales de colaboradores,
-> direcciones IP, contraseñas reales ni la configuración de la red de la empresa.
+- dependía de la actualización manual y no tenía reglas que evitaran errores (series repetidas, un equipo asignado a dos personas);
+- no permitía consultar fácilmente el historial de asignaciones ni generaba resguardos de entrega;
+- tenía la información en columnas sueltas, sin relacionar equipo, colaborador, garantía y antivirus, justo cuando la empresa
+  evalúa reemplazar su solución endpoint (Kaspersky);
+- no avisaba de las garantías por vencer.
 
-## Requisitos y análisis
+### Solución
+Una aplicación web propia, con código abierto y sin costo de licencias, que:
 
-Los requerimientos de la Fase 2 (planteamiento) están registrados como **issues**, cada uno con su
-descripción, análisis, solución y tiempo estimado. Se agrupan en dos milestones:
+- concentra equipos, colaboradores, garantías y solución de seguridad en una base de datos con reglas que no se pueden romper
+  (serie única, una sola asignación activa por equipo, garantía posterior a la compra);
+- registra cada entrega y devolución, conserva el historial y genera el **resguardo** listo para firmar;
+- importa una sola vez el tablero de Monday (CSV) y desde ahí se vuelve la fuente oficial del inventario;
+- muestra un tablero con totales, garantías por vencer y reportes por sistema operativo, área y antivirus;
+- protege los datos personales con inicio de sesión, contraseñas cifradas (PBKDF2), roles y bitácora de cambios.
 
-| Milestone | Contenido |
-|---|---|
-| **Beta** | Funcionalidad base: base de datos, inicio de sesión y roles, equipos, colaboradores, asignaciones, resguardos, importación desde Monday, tablero y reportes. |
-| **GA (RC)** | Versión final: avisos por correo, separación en microservicios, despliegue en el servidor interno con HTTPS, respaldos automáticos, manual y capacitación. |
+### Arquitectura
+Aplicación web Jakarta EE organizada por capas (MVC) sobre GlassFish 8 y MySQL 8, con integración continua en GitHub Actions.
 
-Lo que **no** se cubre en la primera versión está etiquetado como `fuera-de-alcance-v1`.
+![Arquitectura](docs/arquitectura.png)
 
-## Arquitectura
-
-![Arquitectura de la solución](docs/arquitectura.png)
-
-| Capa / componente | Tecnología | Responsabilidad |
+| Capa | Tecnología | Responsabilidad |
 |---|---|---|
-| Cliente | Navegador web, Bootstrap 5.3, JavaScript | Interfaz responsiva y validaciones rápidas en el formulario |
-| Seguridad | `FiltroSesion` (Servlet Filter) | Exige sesión; solo el rol Administrador puede modificar |
-| Controlador | Servlets de Jakarta EE 11 | Reciben las peticiones, aplican reglas y eligen la vista |
-| Modelo | Clases Java (`ReglasNegocio`, `Validador`, `ImportadorCSV`, `SeguridadUtil`) | Reglas del negocio, validaciones, importación y cifrado PBKDF2 |
-| Vista | JSP + JSTL | Páginas del tablero, equipos, colaboradores, asignaciones, resguardo y reportes |
-| Acceso a datos | DAO con JDBC, MySQL Connector/J 9.4 | Consultas y transacciones (asignar y devolver) |
-| Base de datos | MySQL 8 | Tablas `usuario`, `equipo`, `colaborador`, `asignacion` y `bitacora` |
-| Servidor de aplicaciones | Eclipse GlassFish 8.0.5, JDK 17 o superior | Ejecuta el WAR |
-| Integración continua | Travis CI | Compila y ejecuta las pruebas JUnit en cada push y pull request |
-| Administración del proyecto | GitHub (issues, milestones, ramas) + Zube | Seguimiento de tareas en tablero Kanban |
+| Vista | JSP + JSTL, Bootstrap 5.3 | Pantallas y validaciones en el navegador |
+| Seguridad | `FiltroSesion` | Sesión obligatoria; solo el rol Administrador modifica |
+| Controlador | Servlets (Jakarta EE 11) | Peticiones, reglas y navegación |
+| Modelo | `ReglasNegocio`, `Validador`, `ImportadorCSV`, `SeguridadUtil` | Reglas del negocio, validación, importación y cifrado |
+| Acceso a datos | DAO + JDBC (MySQL Connector/J 9.4) | Consultas y transacciones |
+| Base de datos | MySQL 8 | `usuario`, `equipo`, `colaborador`, `asignacion`, `bitacora` |
 
-### Reglas importantes en la base de datos
+---
 
-- `numero_serie` y `etiqueta` son únicos (no se duplican equipos).
-- Un equipo solo puede tener **una asignación activa**: columna generada `equipo_activo` con índice único.
-- La garantía no puede vencer antes de la fecha de compra (`CHECK`).
+## Tabla de contenidos
 
-## Ramas
+La documentación completa está en la **[wiki del repositorio](https://github.com/RavenJoel/inventi/wiki)**:
 
-- `master`: código estable (versión liberada).
-- `develop`: integración de las funcionalidades terminadas.
-- `feature/*`: una rama por tarea; se integra a `develop` mediante **pull request** que cierra su issue.
-
-## Cómo ejecutarlo
-
-1. Instala MySQL 8 y ejecuta `sql/inventi.sql` (crea la base, el usuario de la aplicación y datos de prueba).
-2. Copia `src/main/resources/db.properties.ejemplo` como `db.properties` y ajusta la contraseña.
-3. Abre el proyecto en NetBeans (Maven) y ejecútalo en GlassFish 8, o compila con `mvn package`
-   y despliega `target/InvenTI.war`.
-4. Entra a `http://localhost:8080/InvenTI`.
-
-Usuarios de prueba (solo para el ambiente de desarrollo):
-
-| Usuario | Contraseña | Rol |
+| # | Sección | Contenido |
 |---|---|---|
-| `jvaldez` | `Inventi#2026` | Administrador |
-| `jefe.ti` | `Consulta#2026` | Consulta |
+| 1 | [Resumen ejecutivo](#resumen-ejecutivo) | Descripción, problema, solución y arquitectura (esta página) |
+| 2 | [Requerimientos](https://github.com/RavenJoel/inventi/wiki/Requerimientos) | Servidor de aplicaciones, base de datos, paquetes adicionales y versión de Java |
+| 3 | [Instalación](https://github.com/RavenJoel/inventi/wiki/Instalacion) | Ambiente de desarrollo, pruebas manuales e implementación en producción |
+| 4 | [Configuración](https://github.com/RavenJoel/inventi/wiki/Configuracion) | Archivos de configuración del producto y de los requerimientos |
+| 5 | [Manual de usuario](https://github.com/RavenJoel/inventi/wiki/Manual-de-usuario) | Referencia para el usuario final |
+| 6 | [Manual de administrador](https://github.com/RavenJoel/inventi/wiki/Manual-de-administrador) | Referencia para el usuario administrador |
+| 7 | [Contribución](CONTRIBUTING.md) | Clonar, crear rama, pull request y merge |
+| 8 | [Roadmap](https://github.com/RavenJoel/inventi/wiki/Roadmap) | Requerimientos que se implementarán en el futuro |
+| 9 | [Casos de prueba](https://github.com/RavenJoel/inventi/wiki/Casos-de-prueba) | Pruebas unitarias, funcionales y de seguridad con sus resultados |
+| 10 | [Plan de respaldo y recuperación](https://github.com/RavenJoel/inventi/wiki/Plan-de-respaldo-y-recuperacion) | Respaldos, restauración y rollback |
+| 11 | [Documento de implementación](https://github.com/RavenJoel/inventi/wiki/Documento-de-implementacion) | Qué se instaló, dónde, cuándo, quién y qué versión |
+| 12 | [Bitácora de cambios](CHANGELOG.md) | Versiones y cambios |
 
-Para generar el hash de una contraseña nueva: `java -cp target/classes com.joel.inventi.modelo.SeguridadUtil "contraseña"`.
+---
 
-## Pruebas
+## Inicio rápido
 
 ```bash
-mvn test
+# 1. Base de datos (crea la base, el usuario de la aplicación y datos de prueba)
+mysql -u root -p < sql/inventi.sql
+
+# 2. Configuración de la conexión
+cp src/main/resources/db.properties.ejemplo src/main/resources/db.properties
+
+# 3. Compilar, probar y empaquetar
+mvn verify            # genera target/InvenTI.war y ejecuta las 16 pruebas JUnit
+
+# 4. Desplegar en GlassFish 8
+asadmin deploy target/InvenTI.war
 ```
 
-16 pruebas JUnit 5 sobre las reglas del negocio: validación de equipos y colaboradores, regla de asignación,
-garantías por vencer, bloqueo por intentos fallidos, cifrado de contraseñas e importación del CSV de Monday.
-Travis CI las ejecuta automáticamente (`.travis.yml`).
+Abre `http://localhost:8080/InvenTI`. El **WAR listo para desplegar** está en la versión
+[v1.0.0](https://github.com/RavenJoel/inventi/releases/tag/v1.0.0).
 
-## Plan de rollback
+### Usuarios de prueba
 
-Cada liberación se etiqueta en Git (por ejemplo `v0.1.0-beta`). Si una versión nueva falla en producción,
-se vuelve a desplegar el WAR de la etiqueta anterior y, si hubo cambios en la base de datos, se restaura el
-respaldo diario previo a la liberación.
+| Usuario | Contraseña | Rol | Puede |
+|---|---|---|---|
+| `jvaldez` | `Inventi#2026` | Administrador | Todo: altas, cambios, asignaciones, importación |
+| `jefe.ti` | `Consulta#2026` | Consulta | Ver información y reportes |
+
+> El repositorio solo contiene **datos de prueba ficticios**. No incluye datos reales de colaboradores,
+> direcciones IP, contraseñas reales ni la configuración de la red de la empresa.
+
+## Video de demostración
+
+▶️ **[Ver la demostración de InvenTI](https://github.com/RavenJoel/inventi/wiki#video-de-demostración)**
+
+## Administración del proyecto
+
+- **Issues** con descripción, análisis, solución y tiempo estimado: [issues](https://github.com/RavenJoel/inventi/issues?q=is%3Aissue)
+- **Milestones**: Beta y GA (RC) · **Ramas**: `master`, `develop`, `feature/*` · **Pull requests** por funcionalidad
+- **Tablero Kanban** en Zube sincronizado con los issues
+- **Versiones**: [releases](https://github.com/RavenJoel/inventi/releases)
