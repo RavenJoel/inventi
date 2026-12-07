@@ -105,7 +105,9 @@ Abre `http://localhost:8080/InvenTI`. El **WAR listo para desplegar** está en l
 
 ## Video de demostración
 
-▶️ **[Ver la demostración de InvenTI](https://github.com/RavenJoel/inventi/wiki#video-de-demostración)**
+[![Demostración de InvenTI en YouTube](https://img.youtube.com/vi/0tsbr6qIDh0/hqdefault.jpg)](https://youtu.be/0tsbr6qIDh0)
+
+▶️ **[Ver la demostración de InvenTI en YouTube](https://youtu.be/0tsbr6qIDh0)**
 
 ## Administración del proyecto
 
